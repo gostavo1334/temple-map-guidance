@@ -1,9 +1,9 @@
-import { getTemples } from "@/lib/temples";
-import { MapExplorer } from "@/components/MapExplorer";
+import { getAllPlaces } from "@/lib/temples";
+import { HomeExperience } from "@/components/HomeExperience";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function HomePage() {
-  const temples = await getTemples();
-  return <MapExplorer temples={temples} />;
+  const places = await getAllPlaces();
+  return <HomeExperience places={places} />;
 }

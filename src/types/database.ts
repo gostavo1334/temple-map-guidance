@@ -1,7 +1,20 @@
+export type PlaceCategory =
+  | "temple"
+  | "activity"
+  | "bar"
+  | "cafe"
+  | "restaurant"
+  | "local_market"
+  | "mall"
+  | "museum"
+  | "rental";
+export type ApprovalStatus = "pending" | "approved" | "rejected";
+
 export interface Temple {
   id: string;
   name: string;
   slug: string;
+  category?: PlaceCategory;
   short_description: string;
   history: string;
   latitude: number;
@@ -10,6 +23,9 @@ export interface Temple {
   ticket_info: string;
   tips: string | null;
   cover_image_url: string;
+  created_by?: string | null;
+  submitted_by_email?: string | null;
+  approval_status?: ApprovalStatus;
   created_at?: string;
 }
 

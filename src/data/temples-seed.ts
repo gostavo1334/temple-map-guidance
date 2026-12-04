@@ -313,3 +313,167 @@ export const SEED_TEMPLES: SeedTemple[] = [
     ],
   },
 ];
+
+export const SEED_ACTIVITIES: SeedTemple[] = [
+  {
+    id: "33333333-1111-4111-8111-111111111101",
+    name: "Pub Street & Night Markets",
+    slug: "pub-street-siem-reap",
+    category: "activity",
+    short_description:
+      "Siem Reap's lively evening hub filled with Khmer restaurants, street food stalls, rooftop bars, and bustling night markets.",
+    history:
+      "Centered along Street 08 in the heart of Siem Reap, Pub Street grew from a handful of local eateries in the late 1990s into Cambodia's most famous pedestrian night district.",
+    latitude: 13.35472,
+    longitude: 103.85483,
+    opening_hours: "17:00 – 02:00 daily (pedestrian zone after 17:00)",
+    ticket_info: "Free entry",
+    tips: "Walk across the river bridge to the Angkor Night Market for handmade silk scarves, spices, and quieter craft stalls.",
+    cover_image_url:
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Pub_Street%2C_Siem_Reap.jpg/1280px-Pub_Street%2C_Siem_Reap.jpg",
+    gallery: [
+      {
+        id: "44444444-1111-4111-8111-111111111101",
+        image_url:
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Pub_Street%2C_Siem_Reap.jpg/1280px-Pub_Street%2C_Siem_Reap.jpg",
+        caption: "Neon lights along Pub Street in Siem Reap",
+        sort_order: 1,
+      },
+    ],
+  },
+  {
+    id: "33333333-1111-4111-8111-111111111102",
+    name: "Phare, The Cambodian Circus",
+    slug: "phare-cambodian-circus",
+    category: "activity",
+    short_description:
+      "High-energy live theater blending acrobatics, dance, live music, and modern Cambodian storytelling—all supporting arts education.",
+    history:
+      "Performers are graduates of Phare Ponleu Selpak, a non-profit arts school founded in Battambang in 1994 by former refugees to empower Cambodian youth through visual and performing arts.",
+    latitude: 13.35048,
+    longitude: 103.84692,
+    opening_hours: "Shows nightly at 20:00 (doors open 19:00)",
+    ticket_info: "From $18 – $38 per seat (book ahead in high season)",
+    tips: "Arrive 45 minutes early to browse the artisan boutique and grab street-food snacks at the circus café.",
+    cover_image_url:
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Phare_The_Cambodian_Circus.jpg/1280px-Phare_The_Cambodian_Circus.jpg",
+    gallery: [
+      {
+        id: "44444444-1111-4111-8111-111111111102",
+        image_url:
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Phare_The_Cambodian_Circus.jpg/1280px-Phare_The_Cambodian_Circus.jpg",
+        caption: "Live performance under the Phare big top",
+        sort_order: 1,
+      },
+    ],
+  },
+  {
+    id: "33333333-1111-4111-8111-111111111103",
+    name: "Kampong Phluk Floating Village",
+    slug: "kampong-phluk-floating-village",
+    category: "activity",
+    short_description:
+      "A remarkable stilted fishing community and flooded mangrove forest on the edge of Tonle Sap Lake.",
+    history:
+      "Built on towering wooden stilts up to 10 meters high to adapt to Tonle Sap Lake's dramatic seasonal rise and fall, Kampong Phluk is home to three traditional fishing villages.",
+    latitude: 13.19556,
+    longitude: 103.97222,
+    opening_hours: "07:00 – 17:30 daily",
+    ticket_info: "Boat & community ticket ~$20–$25 per person",
+    tips: "Best visited from August to January when water levels are high and you can paddle through the flooded forest by rowboat.",
+    cover_image_url:
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Kompong_Phluk_stilted_houses.jpg/1280px-Kompong_Phluk_stilted_houses.jpg",
+    gallery: [
+      {
+        id: "44444444-1111-4111-8111-111111111103",
+        image_url:
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Kompong_Phluk_stilted_houses.jpg/1280px-Kompong_Phluk_stilted_houses.jpg",
+        caption: "Stilted houses of Kampong Phluk on Tonle Sap",
+        sort_order: 1,
+      },
+    ],
+  },
+  {
+    id: "33333333-1111-4111-8111-111111111104",
+    name: "Angkor National Museum",
+    slug: "angkor-national-museum",
+    category: "activity",
+    short_description:
+      "Air-conditioned museum showcasing Khmer statues, the Gallery of 1,000 Buddhas, and the history of the Angkor Empire.",
+    history:
+      "Opened in 2007, the museum curates authentic sandstone and bronze artifacts from across the Angkor period, offering rich context before or after touring the temples.",
+    latitude: 13.36464,
+    longitude: 103.85994,
+    opening_hours: "08:30 – 18:00 daily",
+    ticket_info: "$12 admission (audio guide optional $5)",
+    tips: "Great midday escape from the heat—pair with a morning visit to Angkor Wat.",
+    cover_image_url:
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Angkor_National_Museum_2014.jpg/1280px-Angkor_National_Museum_2014.jpg",
+    gallery: [
+      {
+        id: "44444444-1111-4111-8111-111111111104",
+        image_url:
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Angkor_National_Museum_2014.jpg/1280px-Angkor_National_Museum_2014.jpg",
+        caption: "Angkor National Museum entrance in Siem Reap",
+        sort_order: 1,
+      },
+    ],
+  },
+  {
+    id: "33333333-1111-4111-8111-111111111105",
+    name: "Old Market (Psar Chas)",
+    slug: "old-market-psar-chas",
+    category: "activity",
+    short_description:
+      "Siem Reap's historic central market packed with fresh tropical fruit, Kampot pepper, local noodle stalls, and souvenirs.",
+    history:
+      "Located right next to the Siem Reap River since the French colonial era, Psar Chas serves both local shoppers in the morning and travelers throughout the day.",
+    latitude: 13.35361,
+    longitude: 103.85611,
+    opening_hours: "07:00 – 20:00 daily",
+    ticket_info: "Free entry",
+    tips: "Visit the inner food section around 08:00 for authentic Khmer breakfast like num banh chok (rice noodles).",
+    cover_image_url:
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Psar_Chas_Siem_Reap.jpg/1280px-Psar_Chas_Siem_Reap.jpg",
+    gallery: [
+      {
+        id: "44444444-1111-4111-8111-111111111105",
+        image_url:
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Psar_Chas_Siem_Reap.jpg/1280px-Psar_Chas_Siem_Reap.jpg",
+        caption: "Bustling lanes of Psar Chas (Old Market)",
+        sort_order: 1,
+      },
+    ],
+  },
+  {
+    id: "33333333-1111-4111-8111-111111111106",
+    name: "Phnom Kulen Waterfall",
+    slug: "phnom-kulen-waterfall",
+    category: "activity",
+    short_description:
+      "Sacred mountain national park with a two-tier swimming waterfall, a giant reclining Buddha, and the River of 1,000 Lingas.",
+    history:
+      "Phnom Kulen is revered as the birthplace of the Khmer Empire, where King Jayavarman II proclaimed independence in 802 AD.",
+    latitude: 13.56667,
+    longitude: 104.10556,
+    opening_hours: "07:00 – 17:00 daily (uphill road one-way before 11:30)",
+    ticket_info: "Phnom Kulen National Park pass ($20, separate from Angkor Pass)",
+    tips: "Bring swimwear and a towel! Leave Siem Reap by 08:00 to beat the one-way uphill road schedule.",
+    cover_image_url:
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Phnom_Kulen_Waterfall.jpg/1280px-Phnom_Kulen_Waterfall.jpg",
+    gallery: [
+      {
+        id: "44444444-1111-4111-8111-111111111106",
+        image_url:
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Phnom_Kulen_Waterfall.jpg/1280px-Phnom_Kulen_Waterfall.jpg",
+        caption: "Swimming waterfall at Phnom Kulen National Park",
+        sort_order: 1,
+      },
+    ],
+  },
+];
+
+export const SEED_ALL_PLACES: SeedTemple[] = [
+  ...SEED_TEMPLES.map((t) => ({ ...t, category: "temple" as const })),
+  ...SEED_ACTIVITIES,
+];

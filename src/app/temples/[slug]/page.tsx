@@ -33,7 +33,7 @@ export default async function TempleDetailPage({
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <Link
-        href="/"
+        href="/map"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-amber-700"
       >
         <ArrowLeft className="h-4 w-4" />

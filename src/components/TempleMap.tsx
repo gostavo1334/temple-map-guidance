@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
-import type { RouteResult, Temple } from "@/types/database";
+import { getCategoryMeta } from "@/lib/categories";
+import type { PlaceCategory, RouteResult, Temple } from "@/types/database";
 
 interface TempleMapProps {
   temples: Temple[];
@@ -10,18 +11,25 @@ interface TempleMapProps {
   onSelectTemple: (temple: Temple) => void;
   userLocation: [number, number] | null;
   route: RouteResult | null;
+  pickMode?: boolean;
+  pickedLocation?: [number, number] | null;
+  onPickLocation?: (lat: number, lng: number) => void;
 }
 
 const SIEM_REAP_CENTER: [number, number] = [13.432, 103.875];
 
-function createTempleIcon(active: boolean) {
+function createPlaceIcon(active: boolean, category?: PlaceCategory) {
+  const meta = getCategoryMeta(category);
+  const bg = active ? meta.activePinColor : meta.pinColor;
+  const symbol = meta.emoji;
+
   return L.divIcon({
     className: "custom-temple-pin",
     html: `<div style="
       width: ${active ? "34px" : "26px"};
       height: ${active ? "34px" : "26px"};
       border-radius: 9999px;
-      background: ${active ? "#b45309" : "#d97706"};
+      background: ${bg};
       border: 3px solid #ffffff;
       box-shadow: 0 3px 10px rgba(0,0,0,0.35);
       display: flex;
@@ -31,7 +39,7 @@ function createTempleIcon(active: boolean) {
       font-size: ${active ? "14px" : "11px"};
       font-weight: 700;
       transition: all 0.15s ease;
-    ">⛩</div>`,
+    ">${symbol}</div>`,
     iconSize: [active ? 34 : 26, active ? 34 : 26],
     iconAnchor: [active ? 17 : 13, active ? 17 : 13],
   });
@@ -53,17 +61,46 @@ function createUserIcon() {
   });
 }
 
+function createPickedPinIcon() {
+  return L.divIcon({
+    className: "custom-picked-pin",
+    html: `<div style="
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: #e11d48;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(225,29,72,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+    ">+</div>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+  });
+}
+
 export function TempleMap({
   temples,
   selectedTemple,
   onSelectTemple,
   userLocation,
   route,
+  pickMode = false,
+  pickedLocation = null,
+  onPickLocation,
 }: TempleMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
+  const pickModeRef = useRef(pickMode);
+  const onPickLocationRef = useRef(onPickLocation);
+  pickModeRef.current = pickMode;
+  onPickLocationRef.current = onPickLocation;
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -81,6 +118,13 @@ export function TempleMap({
 
     markersLayerRef.current = L.layerGroup().addTo(map);
     routeLayerRef.current = L.layerGroup().addTo(map);
+
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      if (pickModeRef.current && onPickLocationRef.current) {
+        onPickLocationRef.current(e.latlng.lat, e.latlng.lng);
+      }
+    });
+
     mapRef.current = map;
 
     return () => {
@@ -98,7 +142,7 @@ export function TempleMap({
     temples.forEach((temple) => {
       const isActive = selectedTemple?.id === temple.id;
       const marker = L.marker([temple.latitude, temple.longitude], {
-        icon: createTempleIcon(isActive),
+        icon: createPlaceIcon(isActive, temple.category ?? "temple"),
       });
       marker.bindTooltip(temple.name, { direction: "top", offset: [0, -14] });
       marker.on("click", () => onSelectTemple(temple));
@@ -110,7 +154,13 @@ export function TempleMap({
         .bindTooltip("Your Location", { direction: "top" })
         .addTo(layer);
     }
-  }, [temples, selectedTemple, userLocation, onSelectTemple]);
+
+    if (pickedLocation) {
+      L.marker(pickedLocation, { icon: createPickedPinIcon() })
+        .bindTooltip("New Place Pin", { direction: "top", offset: [0, -14] })
+        .addTo(layer);
+    }
+  }, [temples, selectedTemple, userLocation, pickedLocation, onSelectTemple]);
 
   // Draw route polyline
   useEffect(() => {

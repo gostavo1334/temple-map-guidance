@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -9,12 +9,19 @@ import {
   Clock,
   Footprints,
   LocateFixed,
+  MapPinPlus,
   Navigation,
   ArrowRight,
   X,
   Loader2,
 } from "lucide-react";
-import type { RouteResult, Temple, TravelMode } from "@/types/database";
+import { getCategoryMeta, PLACE_CATEGORIES } from "@/lib/categories";
+import type {
+  PlaceCategory,
+  RouteResult,
+  Temple,
+  TravelMode,
+} from "@/types/database";
 import { useLanguage } from "./LanguageProvider";
 
 const TempleMap = dynamic(
@@ -42,14 +49,47 @@ function formatDuration(seconds: number): string {
   return `${hrs}h ${rem}m`;
 }
 
-export function MapExplorer({ temples }: { temples: Temple[] }) {
+interface MapExplorerProps {
+  temples: Temple[];
+  embedded?: boolean;
+  externalFilter?: "all" | PlaceCategory;
+  externalSelectedSlug?: string | null;
+  externalMode?: TravelMode;
+}
+
+export function MapExplorer({
+  temples,
+  embedded = false,
+  externalFilter = "all",
+  externalSelectedSlug,
+  externalMode,
+}: MapExplorerProps) {
   const { t } = useLanguage();
+  const [filter, setFilter] = useState<"all" | PlaceCategory>(externalFilter);
   const [selectedTemple, setSelectedTemple] = useState<Temple | null>(
     temples[0] ?? null
   );
 
+  const visiblePlaces = useMemo(() => {
+    if (filter === "all") return temples;
+    return temples.filter((p) => (p.category ?? "temple") === filter);
+  }, [temples, filter]);
+
+  const placesByCategory = useMemo(() => {
+    return PLACE_CATEGORIES.map((cat) => ({
+      cat,
+      items: temples.filter((p) => (p.category ?? "temple") === cat.id),
+    })).filter((group) => group.items.length > 0);
+  }, [temples]);
+
   // Directions state
   const [directionsOpen, setDirectionsOpen] = useState(false);
+
+  // Pick-pin-to-add-place state
+  const [pickMode, setPickMode] = useState(false);
+  const [pickedLocation, setPickedLocation] = useState<[number, number] | null>(
+    null
+  );
   const [fromValue, setFromValue] = useState<string>(
     temples[0]?.slug ?? "my-location"
   );
@@ -63,6 +103,24 @@ export function MapExplorer({ temples }: { temples: Temple[] }) {
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
+  const routeCacheRef = useRef<Map<string, RouteResult>>(new Map());
+
+  useEffect(() => {
+    if (externalFilter) setFilter(externalFilter);
+  }, [externalFilter]);
+
+  useEffect(() => {
+    if (externalMode) setMode(externalMode);
+  }, [externalMode]);
+
+  useEffect(() => {
+    if (!externalSelectedSlug) return;
+    const match = temples.find((item) => item.slug === externalSelectedSlug);
+    if (match) {
+      setSelectedTemple(match);
+      setToSlug(match.slug);
+    }
+  }, [externalSelectedSlug, temples]);
 
   const templeBySlug = useMemo(() => {
     const map = new Map<string, Temple>();
@@ -108,6 +166,14 @@ export function MapExplorer({ temples }: { temples: Temple[] }) {
       return;
     }
 
+    const clientCacheKey = `${fromCoords[0].toFixed(4)},${fromCoords[1].toFixed(4)}->${toTemple.latitude.toFixed(4)},${toTemple.longitude.toFixed(4)}:${activeMode}`;
+    const cachedRoute = routeCacheRef.current.get(clientCacheKey);
+    if (cachedRoute) {
+      setGpsError(null);
+      setRoute(cachedRoute);
+      return;
+    }
+
     setGpsError(null);
     setRouteLoading(true);
     try {
@@ -121,6 +187,7 @@ export function MapExplorer({ temples }: { temples: Temple[] }) {
       const res = await fetch(`/api/directions?${params.toString()}`);
       if (!res.ok) throw new Error("Route request failed");
       const data: RouteResult = await res.json();
+      routeCacheRef.current.set(clientCacheKey, data);
       setRoute(data);
     } catch {
       setGpsError("Could not calculate route right now.");
@@ -135,24 +202,103 @@ export function MapExplorer({ temples }: { temples: Temple[] }) {
   }
 
   return (
-    <div className="relative h-[calc(100vh-3.5rem)] w-full overflow-hidden">
+    <div
+      className={
+        embedded
+          ? "relative h-[76vh] min-h-[540px] w-full overflow-hidden rounded-3xl border border-stone-200 shadow-xl"
+          : "relative h-[calc(100vh-7.25rem)] w-full overflow-hidden"
+      }
+    >
       <TempleMap
-        temples={temples}
+        temples={visiblePlaces}
         selectedTemple={selectedTemple}
-        onSelectTemple={setSelectedTemple}
+        onSelectTemple={(item) => {
+          if (!pickMode) setSelectedTemple(item);
+        }}
         userLocation={userLocation}
         route={route}
+        pickMode={pickMode}
+        pickedLocation={pickedLocation}
+        onPickLocation={(lat, lng) => {
+          setPickedLocation([lat, lng]);
+          setSelectedTemple(null);
+        }}
       />
 
-      {/* Top-right Directions toggle */}
+      {/* Top-right Add Place + Directions buttons */}
       <div className="absolute right-4 top-4 z-20 flex flex-col items-end gap-2">
-        <button
-          onClick={() => setDirectionsOpen((v) => !v)}
-          className="flex items-center gap-2 rounded-xl bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-amber-800"
-        >
-          <Navigation className="h-4 w-4" />
-          {t.directions}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setPickMode((prev) => {
+                const next = !prev;
+                if (!next) setPickedLocation(null);
+                if (next) {
+                  setDirectionsOpen(false);
+                  setSelectedTemple(null);
+                }
+                return next;
+              });
+            }}
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-lg transition ${
+              pickMode
+                ? "bg-rose-600 text-white hover:bg-rose-700"
+                : "bg-stone-950 text-white hover:bg-stone-800"
+            }`}
+          >
+            <MapPinPlus className="h-4 w-4" />
+            <span>{pickMode ? "Cancel Pin" : "Add Place"}</span>
+          </button>
+          <button
+            onClick={() => {
+              setDirectionsOpen((v) => !v);
+              setPickMode(false);
+              setPickedLocation(null);
+            }}
+            className="flex items-center gap-2 rounded-xl bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-amber-800"
+          >
+            <Navigation className="h-4 w-4" />
+            {t.directions}
+          </button>
+        </div>
+
+        {/* Pick Mode Instruction & Confirm Card */}
+        {pickMode && (
+          <div className="w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-rose-200 bg-white/95 p-4 shadow-2xl backdrop-blur-sm">
+            <p className="text-sm font-bold text-stone-900">
+              {pickedLocation
+                ? "Pin Dropped!"
+                : "Click anywhere on the map to pin a new place"}
+            </p>
+            {pickedLocation ? (
+              <>
+                <p className="mt-1 text-xs text-stone-600">
+                  GPS: <code>{pickedLocation[0].toFixed(5)}</code>,{" "}
+                  <code>{pickedLocation[1].toFixed(5)}</code>
+                  <br />
+                  Click elsewhere to move the pin, or continue to add details.
+                </p>
+                <div className="mt-3 flex items-center gap-2">
+                  <Link
+                    href={`/profile?addPlace=1&lat=${pickedLocation[0].toFixed(
+                      6
+                    )}&lng=${pickedLocation[1].toFixed(6)}`}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+                  >
+                    Continue to Add Place
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <p className="mt-1 text-xs text-stone-500">
+                Tap any spot in Siem Reap to set the exact GPS coordinates for
+                your temple, café, market, or activity.
+              </p>
+            )}
+          </div>
+        )}
 
         {directionsOpen && (
           <div className="w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-stone-200 bg-white/95 p-4 shadow-2xl backdrop-blur-sm">
@@ -191,10 +337,14 @@ export function MapExplorer({ temples }: { temples: Temple[] }) {
                   {userLocation && (
                     <option value="my-location">📍 {t.myLocation} (GPS)</option>
                   )}
-                  {temples.map((item) => (
-                    <option key={item.id} value={item.slug}>
-                      {item.name}
-                    </option>
+                  {placesByCategory.map(({ cat, items }) => (
+                    <optgroup key={cat.id} label={cat.shortLabel}>
+                      {items.map((item) => (
+                        <option key={item.id} value={item.slug}>
+                          {cat.emoji} {item.name}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </div>
@@ -208,10 +358,14 @@ export function MapExplorer({ temples }: { temples: Temple[] }) {
                   onChange={(e) => setToSlug(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-amber-600 focus:outline-none"
                 >
-                  {temples.map((item) => (
-                    <option key={item.id} value={item.slug}>
-                      {item.name}
-                    </option>
+                  {placesByCategory.map(({ cat, items }) => (
+                    <optgroup key={cat.id} label={cat.shortLabel}>
+                      {items.map((item) => (
+                        <option key={item.id} value={item.slug}>
+                          {cat.emoji} {item.name}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </div>
@@ -295,9 +449,21 @@ export function MapExplorer({ temples }: { temples: Temple[] }) {
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="truncate text-base font-bold text-stone-900">
-                    {selectedTemple.name}
-                  </h3>
+                  <div className="min-w-0">
+                    {(() => {
+                      const meta = getCategoryMeta(selectedTemple.category);
+                      return (
+                        <span
+                          className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.badgeClass}`}
+                        >
+                          {meta.emoji} {meta.label}
+                        </span>
+                      );
+                    })()}
+                    <h3 className="mt-0.5 truncate text-base font-bold text-stone-900">
+                      {selectedTemple.name}
+                    </h3>
+                  </div>
                   <button
                     onClick={() => setSelectedTemple(null)}
                     className="rounded-full p-1 text-stone-400 hover:bg-stone-100"
@@ -328,10 +494,14 @@ export function MapExplorer({ temples }: { temples: Temple[] }) {
                 {t.directions}
               </button>
               <Link
-                href={`/temples/${selectedTemple.slug}`}
-                className="ml-auto flex items-center gap-1.5 rounded-xl bg-amber-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-800"
+                href={
+                  selectedTemple.category === "temple" || !selectedTemple.category
+                    ? `/temples/${selectedTemple.slug}`
+                    : `/things-to-do/${selectedTemple.slug}`
+                }
+                className="ml-auto flex items-center gap-1.5 rounded-xl bg-stone-950 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-stone-800"
               >
-                {t.viewTemple}
+                View Details
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>

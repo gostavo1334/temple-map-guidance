@@ -199,9 +199,13 @@ export function TempleBlog({
       setSelectedFiles([]);
       await loadPosts(user);
     } catch (err) {
-      setFormError(
-        err instanceof Error ? err.message : "Failed to publish post."
-      );
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err
+          ? String((err as { message: unknown }).message)
+          : "Failed to publish post.";
+      setFormError(msg);
     } finally {
       setSubmitting(false);
     }
